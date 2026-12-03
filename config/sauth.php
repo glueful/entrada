@@ -12,6 +12,23 @@ return [
     'enabled_providers' => ['google', 'facebook', 'github', 'apple'],
     'auto_register' => true,  // Automatically create user accounts for new social logins
     'sync_profile' => true,   // Sync profile data from social providers
+
+    // Route switches (framework ^1.96), part of the route cache's signature.
+    // - `enabled`: when false, none of Entrada's HTTP routes register (/auth/social/* and
+    //   /user/social-accounts/*); the providers and services stay available, for hosts that
+    //   mount their own API.
+    // - `providers.<name>`: when false, that provider's /auth/social/<name>* routes do not
+    //   register (404). Independent of `enabled_providers`, which only controls registration
+    //   with the core auth manager.
+    'routes' => [
+        'enabled' => env('ENTRADA_ROUTES_ENABLED', true),
+        'providers' => [
+            'google' => env('ENTRADA_GOOGLE_ROUTES_ENABLED', true),
+            'facebook' => env('ENTRADA_FACEBOOK_ROUTES_ENABLED', true),
+            'github' => env('ENTRADA_GITHUB_ROUTES_ENABLED', true),
+            'apple' => env('ENTRADA_APPLE_ROUTES_ENABLED', true),
+        ],
+    ],
     'post_registration' => [
         // Disabled by default; apps opt in explicitly.
         'enabled' => false,

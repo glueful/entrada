@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Glueful\Extensions\Entrada\Tests;
 
+use Glueful\Bootstrap\ApplicationContext;
+use Glueful\Extensions\Entrada\Services\EntradaServiceProvider;
 use Glueful\Routing\Route;
 use Glueful\Routing\Router;
+use Glueful\Routing\RouteSwitches;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -32,17 +35,32 @@ final class PublicRouteRateLimitTest extends TestCase
 
     protected function setUp(): void
     {
-        // Minimal container: has()===false for everything, so the Router skips
-        // route caching and never resolves a service during registration.
-        $container = new class implements ContainerInterface {
+        // Minimal container holding only the route switches (the routes file gates on
+        // EntradaServiceProvider::ROUTE_SWITCHES, all on by default). No ApplicationContext
+        // binding, so the Router skips route caching and never resolves a service.
+        $switches = RouteSwitches::forContext(
+            new ApplicationContext(basePath: sys_get_temp_dir(), environment: 'testing')
+        );
+        foreach (EntradaServiceProvider::ROUTE_SWITCHES as $key => $default) {
+            $switches->declare($key, $default);
+        }
+        $container = new class ($switches) implements ContainerInterface {
+            public function __construct(private RouteSwitches $switches)
+            {
+            }
+
             public function get(string $id): mixed
             {
+                if ($id === RouteSwitches::class) {
+                    return $this->switches;
+                }
+
                 throw new \RuntimeException("not expected to resolve: {$id}");
             }
 
             public function has(string $id): bool
             {
-                return false;
+                return $id === RouteSwitches::class;
             }
         };
 

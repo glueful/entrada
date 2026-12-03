@@ -187,6 +187,17 @@ return [
     'auto_register' => true, // auto-create user accounts for new social logins
     'sync_profile' => true,  // sync profile data from social providers
 
+    // Route switches (default true): `enabled` (ENTRADA_ROUTES_ENABLED) drops every Entrada route
+    // while the providers and services keep working (for hosts that mount their own API);
+    // `providers.<name>` (ENTRADA_<NAME>_ROUTES_ENABLED) drops one provider's /auth/social routes.
+    'routes' => [
+        'enabled' => env('ENTRADA_ROUTES_ENABLED', true),
+        'providers' => [
+            'google' => env('ENTRADA_GOOGLE_ROUTES_ENABLED', true),
+            // facebook, github, apple: ENTRADA_FACEBOOK_/GITHUB_/APPLE_ROUTES_ENABLED
+        ],
+    ],
+
     // Account linking is governed by the verified-email gate (see "Account Linking" below),
     // not a config flag — a social identity is auto-linked to an existing local account only
     // when the provider asserts the email is verified.
