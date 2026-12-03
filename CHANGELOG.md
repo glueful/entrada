@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Planned
+- Twitter/X OAuth integration
+- LinkedIn professional authentication
+- Discord social login support
+- Two-factor authentication with social providers
+- Social account activity monitoring and analytics
+
+## [1.13.0] - 2026-12-03
+
 ### Added
 - **Route switch `sauth.routes.enabled`** (env `ENTRADA_ROUTES_ENABLED`, default on). Switching it
   off removes every Entrada HTTP route (`/auth/social/*` and `/user/social-accounts/*`) while the
@@ -26,13 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Upgrade notes
 - Requires `glueful/framework` ^1.96.0 (route switches).
 - No behaviour change by default: every switch is on, so every route registers as before.
-
-### Planned
-- Twitter/X OAuth integration
-- LinkedIn professional authentication
-- Discord social login support
-- Two-factor authentication with social providers
-- Social account activity monitoring and analytics
 
 ## [1.12.0] - 2026-08-19
 
