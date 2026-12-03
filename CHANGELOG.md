@@ -14,6 +14,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Two-factor authentication with social providers
 - Social account activity monitoring and analytics
 
+## [1.13.0] - 2026-12-03
+
+### Added
+- **Route switch `sauth.routes.enabled`** (env `ENTRADA_ROUTES_ENABLED`, default on). Switching it
+  off removes every Entrada HTTP route (`/auth/social/*` and `/user/social-accounts/*`) while the
+  social providers, their registration with the core auth manager and the services keep working,
+  for hosts that mount their own API.
+- **Per-provider route switches `sauth.routes.providers.{google,facebook,github,apple}`** (env
+  `ENTRADA_GOOGLE_ROUTES_ENABLED`, `ENTRADA_FACEBOOK_ROUTES_ENABLED`,
+  `ENTRADA_GITHUB_ROUTES_ENABLED`, `ENTRADA_APPLE_ROUTES_ENABLED`, all default on). Switching one
+  off removes that provider's three routes (`GET` and `POST /auth/social/<name>` and its
+  callback), so they return 404. There was no per-provider route toggle before: the existing
+  `enabled_providers` list only controls which providers register with the core auth manager and
+  never gated the HTTP routes, and it is unchanged and independent of these switches.
+- All five are framework route switches declared by `EntradaServiceProvider::register()`
+  (`EntradaServiceProvider::ROUTE_SWITCHES`), so their values are part of the cached route
+  table's signature and flipping one rebuilds the table.
+
+### Upgrade notes
+- Requires `glueful/framework` ^1.96.0 (route switches).
+- No behaviour change by default: every switch is on, so every route registers as before.
+
 ## [1.12.0] - 2026-08-19
 
 ### Added

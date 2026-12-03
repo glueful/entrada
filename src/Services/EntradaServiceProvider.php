@@ -66,10 +66,30 @@ class EntradaServiceProvider extends ServiceProvider
         ];
     }
 
+    /**
+     * The route switches src/routes.php registers behind: `config key => default`, matching
+     * config/sauth.php. `sauth.routes.enabled` gates every route; each `sauth.routes.providers.*`
+     * gates one provider's /auth/social/<name>* routes. Switches (not `if (config(...))` around
+     * loadRoutesFrom()) put each value in the cached route table's signature, so flipping one
+     * rebuilds the table instead of serving stale routes.
+     *
+     * @var array<string, bool>
+     */
+    public const ROUTE_SWITCHES = [
+        'sauth.routes.enabled' => true,
+        'sauth.routes.providers.google' => true,
+        'sauth.routes.providers.facebook' => true,
+        'sauth.routes.providers.github' => true,
+        'sauth.routes.providers.apple' => true,
+    ];
+
     public function register(ApplicationContext $context): void
     {
         // Merge default configuration under the 'sauth' key
         $this->mergeConfig('sauth', require __DIR__ . '/../../config/sauth.php');
+        foreach (self::ROUTE_SWITCHES as $key => $default) {
+            $this->declareRouteSwitch($key, $default);
+        }
     }
 
     public function boot(ApplicationContext $context): void
@@ -108,7 +128,7 @@ class EntradaServiceProvider extends ServiceProvider
             error_log('Entrada: Auth initialization error: ' . $e->getMessage());
         }
 
-        // Load routes.
+        // Load routes. The file gates itself on the ROUTE_SWITCHES above.
         $this->loadRoutesFrom(__DIR__ . '/../routes.php');
 
         // Register extension metadata for CLI and diagnostics
